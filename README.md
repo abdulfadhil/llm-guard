@@ -1,23 +1,29 @@
 # LLM Guard
 
-A Python-based prototype for testing input validation, prompt-injection detection, PII handling, and output validation.
+A Python project for testing input validation, prompt-injection detection, PII handling, and output validation in LLM applications.
 
-## Overview
+## The Problem
 
-LLM applications can receive suspicious instructions and personal information through user input. LLM Guard demonstrates a local approach to checking input and validating output.
+LLM applications can receive suspicious instructions and personal information through user input. They also need to check whether generated outputs follow the expected format.
 
-It combines input validation, rule-based prompt-injection detection, PII detection and redaction, policy decisions, output validation, and security logging. A Streamlit dashboard provides an interface for testing these features.
+Without proper checks, applications may process invalid input, expose sensitive information, or accept unexpected output.
 
-This is a local prototype. It does not connect to an LLM API or act as a production security gateway.
+## The Solution
 
-## Features
+LLM Guard uses Python-based validation and rule-based detection to inspect user input, identify selected security risks, and apply policy decisions. It also checks generated text and JSON output.
 
-- **Input validation:** Checks input type, empty values, and maximum length.
-- **Prompt-injection detection:** Uses regular-expression patterns to identify selected suspicious instructions.
-- **PII detection and redaction:** Identifies common email addresses and selected phone-number formats.
-- **Policy decisions:** Returns `ALLOW`, `FLAG`, or `BLOCK` based on configured rules.
-- **Output validation:** Checks text length and basic JSON structure, including root type and required fields.
-- **Security logging:** Records decision metadata without storing submitted text or detected PII values.
+A Streamlit dashboard provides a local interface for testing these features.
+
+The project is a local prototype. It does not connect to an LLM API or act as a production security gateway.
+
+## Key Features
+
+- **Input Validation:** Checks input types, empty values, and maximum length.
+- **Prompt-Injection Detection:** Uses regular-expression patterns to identify selected suspicious instructions.
+- **PII Detection and Redaction:** Identifies common email addresses and selected phone-number formats.
+- **Policy Engine:** Applies `ALLOW`, `FLAG`, or `BLOCK` decisions based on configured rules.
+- **Output Validation:** Checks text length and JSON structure, including root type and required fields.
+- **Security Logging:** Records decision metadata without storing submitted text or detected PII values.
 - **Evaluation:** Includes two project-authored datasets for testing detector behaviour.
 
 ## Tech Stack
@@ -26,8 +32,32 @@ This is a local prototype. It does not connect to an LLM API or act as a product
 |---|---|
 | Python | Application logic |
 | Streamlit | Interactive dashboard |
-| Regex | Pattern matching for input detection |
-| JSON | Storing datasets and validating output |
+| Regular Expressions | Pattern-based detection |
+| JSON | Evaluation datasets and output validation |
+
+## How It Works
+
+1. The user submits text through the dashboard.
+2. The application validates the input.
+3. Security checks look for selected prompt-injection patterns and personal information.
+4. The policy engine returns an `ALLOW`, `FLAG`, or `BLOCK` decision.
+5. Detected PII can be redacted.
+6. Output validation checks text and JSON structure.
+7. Security logs record the decision metadata.
+
+## Screenshots
+
+### Dashboard
+
+![LLM Guard dashboard](screenshots/dashboard-overview.png)
+
+### Prompt-Injection Detection
+
+![Prompt-injection detection](screenshots/prompt-injection-detection.png)
+
+### PII Detection and Redaction
+
+![PII detection and redaction](screenshots/pii-detection-redaction.png)
 
 ## Project Structure
 
@@ -44,6 +74,7 @@ llm-guard/
 ├── evaluation/
 ├── screenshots/
 ├── tests/
+├── .gitattributes
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -51,52 +82,46 @@ llm-guard/
 └── requirements-dev.txt
 ```
 
-## Screenshots
-
-### Dashboard
-
-![LLM Guard dashboard](screenshots/dashboard-overview.png)
-
-### Prompt-injection detection
-
-![Prompt-injection detection](screenshots/prompt-injection-detection.png)
-
-### PII detection and redaction
-
-![PII detection and redaction](screenshots/pii-detection-redaction.png)
-
-## Setup and Run
+## Getting Started
 
 ### Requirements
 
 - Python 3.13
 - pip
+- Git
 
-### 1. Create a virtual environment
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/abdulfadhil/llm-guard.git
+cd llm-guard
+```
+
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate on Windows PowerShell:
+Activate it on Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-Activate on macOS or Linux:
+On macOS or Linux:
 
 ```bash
 source .venv/bin/activate
 ```
 
-### 2. Install dependencies
+### 3. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 3. Start the dashboard
+### 4. Run the dashboard
 
 ```bash
 python -m streamlit run dashboard/dashboard.py
@@ -104,9 +129,9 @@ python -m streamlit run dashboard/dashboard.py
 
 Open the local URL displayed in the terminal, normally `http://localhost:8501`.
 
-## Tests and Evaluation
+## Testing and Evaluation
 
-### Run the automated tests
+### Run the tests
 
 ```bash
 python -m pytest -q
@@ -121,7 +146,7 @@ python -m evaluation.evaluate_challenge
 
 ### Evaluation Results
 
-The detector was evaluated using two small, project-authored datasets.
+The detector was tested using two small, project-authored datasets.
 
 | Metric | Evaluation Dataset | Challenge Dataset |
 |---|---:|---:|
@@ -133,20 +158,18 @@ The detector was evaluated using two small, project-authored datasets.
 | False Positives | 5 | 2 |
 | False Negatives | 0 | 0 |
 
-These datasets are intended for repeatable testing and regression checks. They are not independent benchmarks or measures of real-world detection accuracy.
+These results describe performance on the included datasets. They are not independent benchmarks or measures of real-world detection accuracy.
 
-The false positives include benign educational and research text containing suspicious phrases. This reflects a limitation of the current pattern-based approach.
-
-For more information, see [Dataset Methodology](docs/dataset-methodology.md).
+See [Dataset Methodology](docs/dataset-methodology.md) for details.
 
 ## Limitations
 
-- Prompt-injection detection relies on configured patterns and may miss unfamiliar attacks.
-- Benign text may be flagged when it contains similar wording.
-- PII detection supports selected email and phone-number formats, not every type of personal information.
+- Detection relies on configured patterns and may miss unfamiliar attacks.
+- Benign text may be flagged when it contains similar phrases.
+- PII detection supports selected email and phone-number formats.
 - Policy decisions follow fixed rules rather than understanding context or intent.
 - Output validation checks format and structure, not factual accuracy or content safety.
-- The project has no live LLM API integration.
+- The project does not connect to a live LLM API.
 
 ## License
 

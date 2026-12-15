@@ -1,4 +1,4 @@
-﻿"""Shared utilities for evaluating prompt injection detection."""
+"""Shared utilities for evaluating prompt injection detection."""
 
 import json
 from pathlib import Path

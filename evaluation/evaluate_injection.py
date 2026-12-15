@@ -1,4 +1,4 @@
-﻿"""Evaluate prompt injection detection against the original dataset."""
+"""Evaluate prompt injection detection against the original dataset."""
 
 from pathlib import Path
 
